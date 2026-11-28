@@ -26,6 +26,7 @@ export default function PreviewViewer({ preview }: { preview: Preview }) {
             alt="SphereInnovate home"
             width={1200}
             height={307}
+            loading="eager"
             className="h-8 w-auto"
           />
         </Link>
