@@ -1,8 +1,12 @@
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import PreviewViewer from "@/components/PreviewViewer";
+import PasscodeGate from "@/components/PasscodeGate";
 import { getPreview } from "@/data/previews";
+import { cookieName, isValidToken } from "@/lib/preview-auth";
 
 export const metadata: Metadata = {
   title: "Client Preview | SphereInnovate",
@@ -12,10 +16,27 @@ export const metadata: Metadata = {
 type Props = { params: Promise<{ slug: string }> };
 
 async function PreviewContent({ params }: Props) {
+  await connection();
   const { slug } = await params;
   const preview = getPreview(slug);
   if (!preview) notFound();
-  return <PreviewViewer preview={preview} />;
+
+  if (preview.passcodeEnv) {
+    const jar = await cookies();
+    if (!isValidToken(slug, jar.get(cookieName(slug))?.value)) {
+      return <PasscodeGate slug={slug} clientName={preview.clientName} />;
+    }
+  }
+
+  return (
+    <PreviewViewer
+      preview={{
+        slug: preview.slug,
+        clientName: preview.clientName,
+        summary: preview.summary,
+      }}
+    />
+  );
 }
 
 export default function PreviewPage({ params }: Props) {

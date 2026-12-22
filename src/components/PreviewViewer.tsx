@@ -11,10 +11,16 @@ const devices = [
   { id: "mobile", label: "Mobile", width: "390px" },
 ] as const;
 
-export default function PreviewViewer({ preview }: { preview: Preview }) {
+export default function PreviewViewer({
+  preview,
+}: {
+  preview: Pick<Preview, "slug" | "clientName" | "summary">;
+}) {
   const [device, setDevice] = useState<(typeof devices)[number]["id"]>("desktop");
   const [reloadKey, setReloadKey] = useState(0);
   const active = devices.find((d) => d.id === device)!;
+  const demoSrc = `/demo/${preview.slug}`;
+
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-navy text-white">
@@ -77,7 +83,7 @@ export default function PreviewViewer({ preview }: { preview: Preview }) {
       <div className="flex flex-1 justify-center overflow-x-auto px-4 py-8">
         <iframe
           key={reloadKey}
-          src={preview.url}
+          src={demoSrc}
           title={`${preview.clientName} website preview`}
           style={{ width: active.width }}
           className="h-[70vh] max-w-full rounded-xl border border-white/15 bg-white shadow-2xl transition-[width] duration-500"
